@@ -19,6 +19,10 @@ Read the [introduction](https://superdial-2e67a944.mintlify.app) and the two pro
 - [Business capabilities](https://superdial-2e67a944.mintlify.app/docs/capabilities) covers the proposed RCM operations.
 - [Identity and access](https://superdial-2e67a944.mintlify.app/spec/identity/hap-1) covers endpoint discovery through a payer JSON card or phone-number NAPTR lookup, API authentication, phone verification, and payer access checks.
 
+For phone calls, [hap-watermark](https://github.com/Healthcare-Agent-Protocol/hap-watermark) implements an optional direct-sequence spread spectrum (DSSS) audio watermark.
+It can carry the call reference during a greeting or a pause, so the payer can match the call without a separate exchange of digits.
+See [DSSS audio watermark](spec/identity/hap-1.md#dsss-audio-watermark) for integration and verification requirements.
+
 The first operation is `rcm.claims.status.get`.
 Its detailed [claim-status contract](spec/claims/claim-status.md), [schemas](schemas/claims/1.0-draft.1), and [invented examples](examples/claims/1.0-draft.1) stay in this repository.
 

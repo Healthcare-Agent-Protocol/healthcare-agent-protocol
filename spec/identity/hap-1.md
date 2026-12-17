@@ -46,7 +46,7 @@ The phone call carries a short reference that connects it to that authenticated 
 
 1. Discover the HTTPS registration endpoint through the payer's JSON card or a phone-number NAPTR lookup. Read the service's authentication, covered numbers, and correlation methods.
 2. Authenticate to that service and register the upcoming call with `CreateCallRef`. Receive a call reference, expiry, and instructions.
-3. Call the payer and send the reference using DTMF, spoken digits, or an agreed signaling method.
+3. Call the payer and send the reference using an agreed method such as a [DSSS audio watermark](#dsss-audio-watermark), DTMF, or spoken digits.
 4. The payer verifies the reference against the actual incoming call using `VerifyCallRef` or an authenticated result from its integrated verifier.
 5. The payer checks the client's permissions before doing protected work.
 
@@ -72,7 +72,7 @@ sequenceDiagram
     A->>V: CreateCallRef over HTTPS<br/>with standard API authentication
     V->>V: Authenticate agent<br/>and store call registration
     V-->>A: Call reference, expiry and instructions
-    A->>P: Dial and send reference via DTMF or agreed method
+    A->>P: Dial and send reference via watermark,<br/>DTMF, or another agreed method
 
     alt Payer looks up the reference
         P->>V: VerifyCallRef for this incoming call
@@ -86,7 +86,7 @@ sequenceDiagram
 ```
 
 The payer can run verification itself or choose an approved service.
-RN/JIP signaling and audio watermarks require an agreed integration; they are not assumed to work on every call.
+RN/JIP signaling requires an agreed integration.
 
 A reference expires within five minutes unless matched to a call, and can match only one call.
 The service binds it to the authenticated client, payer, destination, and call attempt.
@@ -94,6 +94,29 @@ References must be unpredictable, with bounded guessing attempts.
 Matching consumes the registration atomically; retries for the same call are idempotent.
 Expired, replayed, mismatched, or ambiguous references fail verification.
 A verified call does not by itself grant data access.
+
+### DSSS audio watermark
+
+[hap-watermark](https://github.com/Healthcare-Agent-Protocol/hap-watermark) implements direct-sequence spread spectrum (DSSS) for phone audio.
+When both sides support it, the agent can embed the opaque reference from `CreateCallRef` in outgoing audio.
+The payer can start matching the call during the greeting, without a separate digit prompt or special carrier signaling.
+
+The library spreads the encoded bits across a pattern that sounds like quiet room tone.
+It repeats the reference even during pauses in speech.
+At the default settings, each frame carries 64 bits in about 2.84 seconds of 8 kHz audio.
+The detector can recover the reference after G.711 μ-law encoding and combine repeated frames if needed.
+Both sides must agree on the frame layout and how to encode the reference.
+
+Test audibility and detection on the intended call path.
+Silence suppression or comfort noise can erase the signal.
+Run the detector on the identity segment of the call before noise suppression.
+If the detector cannot recover the reference, use another agreed method or leave the call unverified.
+
+**Detection alone cannot authenticate the caller.**
+The library's `verified=True` means the decoded payload passed a CRC-16 error check.
+Anyone can reproduce the signal.
+The payer still uses `VerifyCallRef` or its integrated verifier to match the reference to the incoming call.
+It checks permissions before sharing data.
 
 ## What the payer checks
 
