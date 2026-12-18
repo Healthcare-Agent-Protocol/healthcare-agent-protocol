@@ -16,7 +16,7 @@ It brings business operations, the information exchanged, and the rules for comp
 Identity and access checks support those workflows.
 
 <Note>
-  Current draft: `1.0-draft.1`. We're starting with a claim-status pilot. The design is open for feedback; the software and interoperability tests are still to come.
+  Current draft: `1.0-draft.1`. We're starting with a claim-status pilot. The design is open for feedback. A complete HAP client, payer service, and interoperability tests are still to come.
 </Note>
 
 ## Start with a claim-status check
@@ -38,15 +38,16 @@ The proposed phone flow starts before the agent dials:
 
 1. **Find out where to register.** Start with the payer's URL and JSON card, or its phone number and a DNS NAPTR lookup. Either route identifies the out-of-band HTTPS registration endpoint.
 2. **Register the call.** The agent authenticates through an API. The service returns a short-lived call reference and instructions for using it.
-3. **Place the call.** The agent sends the agreed reference using touch-tone digits (DTMF), spoken digits, or another supported method.
+3. **Place the call.** The agent sends the reference using a supported method such as an audio watermark, touch-tone digits (DTMF), or spoken digits.
 4. **Match the incoming call.** The payer or its chosen verifier connects that call to the authenticated registration.
 
-The reference lets the payer connect the caller to a registration it already trusts.
-The payer then checks whether that agent has permission to access the requested information.
+With an [audio watermark](/spec/identity/hap-1#dsss-audio-watermark), the agent can send the reference while it greets the payer or waits for a prompt.
+The [hap-watermark](https://github.com/Healthcare-Agent-Protocol/hap-watermark) library uses direct-sequence spread spectrum (DSSS) to carry the reference in quiet background sound.
+The payer can match the call without asking the agent to say or dial a code.
 
 The payer can operate the registration and verification endpoint itself or publish the endpoint of its chosen verifier.
 The agent discovers that choice before authenticating; HAP requires no central registrar.
-RN/JIP signaling and audio watermarks are also under consideration, with technical details still to agree.
+RN/JIP signaling is also under consideration.
 The [identity and access page](/spec/identity/hap-1#find-the-registration-endpoint) explains both discovery routes and the call flow.
 
 ## The payer controls access
